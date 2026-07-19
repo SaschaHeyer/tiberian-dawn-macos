@@ -1,0 +1,36 @@
+diff --git a/common/vqapalette.cpp b/common/vqapalette.cpp
+index 4e4fd1f..a1d322f 100644
+--- a/common/vqapalette.cpp
++++ b/common/vqapalette.cpp
+@@ -50,6 +50,14 @@ void VQA_SetPalette(uint8_t* palette, int numbytes, bool slowpal)
+         void* paletteinterpol = (void*)&InterpolationTable->PaletteInterpolationTable;
+         size_t table_size = sizeof(InterpolationTable->PaletteInterpolationTable);
+         memcpy(paletteinterpol, InterpolatedPalettes[PaletteCounter++], table_size);
++    } else if (InterpolationTable) {
++        /*
++        ** No precalculated .VQP palettes (original CD data): fall back to building the
++        ** interpolation table from the current VQA palette on the next blit, exactly
++        ** like the original game did at runtime.
++        */
++        InterpolationPalette = palette;
++        InterpolationPaletteChanged = true;
+     }
+ 
+     Set_Palette(palette);
+diff --git a/tiberiandawn/conquer.cpp b/tiberiandawn/conquer.cpp
+index a8aebd8..0c0966d 100644
+--- a/tiberiandawn/conquer.cpp
++++ b/tiberiandawn/conquer.cpp
+@@ -3549,8 +3549,10 @@ static bool Change_Local_Dir(int cd)
+             return true;
+         }
+ 
+-        // Set current disc to most recent expansion, not counting if we found CD files in the data dir.
+-        for (int i = CD_COUNT - 2; i >= 0; --i) {
++        // Set current disc to the base game disc (GDI preferred) so that the boot-time
++        // menus and the side-selection screen always have their animations available.
++        // Expansion discs are still switched to per-mission via RequiredCD.
++        for (int i = 0; i <= CD_COUNT - 2; ++i) {
+             if (_detected & (1 << i)) {
+                 cd = i;
+                 break;

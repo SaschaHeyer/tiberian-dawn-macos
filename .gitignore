@@ -1,0 +1,20 @@
+# macOS junk
+.DS_Store
+
+# the Vanilla Conquer clone (restored by setup.sh; engine patch lives in patches/)
+vanilla-conquer/
+
+# game app bundle + all copyrighted EA freeware assets (never commit these)
+*.app
+*.MIX
+*.mix
+*.iso
+*.zip
+*.pal
+
+# asset staging / patch packages (copyrighted data)
+assets_en/
+patch106c/
+
+# build output
+build/
